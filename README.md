@@ -2,7 +2,8 @@ Predictive Maintenance Solution for Construction Equipment
 Overview
 This AI-powered solution enables predictive maintenance for construction equipment by analyzing historical data and real-time monitoring. The platform generates preventive maintenance schedules, forecasts part requirements, diagnoses failures, and provides equipment health dashboards to optimize operations and reduce downtime.
 
-Getting Started
+Getting Started steps 
+
 Launch the Application
 Ensure you have Python and Streamlit installed
 
