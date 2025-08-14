@@ -1,0 +1,57 @@
+equipment_id,equipment_name,date,task,duration_hours,usage_hours,cost
+AIR-1021,Air Compressor AIR-1021,2023-05-02 07:00,Motor bearing lubrication,0.5,0.0,218.02
+AIR-1021,Air Compressor AIR-1021,2023-05-15 07:00,Belt tension adjustment,0.4,131.6,392.81
+GEN-1001,Generator GEN-1001,2023-05-16 03:00,Load bank testing,1.5,71.3,433.05
+SCI-1031,Scissor Lift SCI-1031,2023-05-16 04:00,Battery health check,0.6,77.5,399.16
+AIR-1021,Air Compressor AIR-1021,2023-05-16 07:00,Safety valve inspection,0.6,141.7,296.73
+VIB-1041,Vibrator VIB-1041,2023-06-09 02:00,Cooling fan cleaning,0.4,297.0,147.27
+SCI-1032,Scissor Lift SCI-1032,2023-06-09 06:00,Hydraulic fluid replacement,1.2,249.9,569.21
+SKI-1012,Skid Loader SKI-1012,2023-06-13 06:00,Lubrication service,0.4,133.6,490.04
+GEN-1001,Generator GEN-1001,2023-06-22 03:00,Spark plug replacement,0.3,259.9,457.44
+SCI-1032,Scissor Lift SCI-1032,2023-06-24 06:00,Platform control calibration,0.7,348.5,695.8
+SCI-1032,Scissor Lift SCI-1032,2023-07-01 06:00,Emergency descent test,0.8,394.5,368.7
+VIB-1041,Vibrator VIB-1041,2023-07-02 02:00,Seal replacement,0.9,476.8,288.99
+AIR-1021,Air Compressor AIR-1021,2023-07-07 07:00,Tank drainage system check,0.2,668.1,184.73
+SKI-1011,Skid Loader SKI-1011,2023-07-12 02:00,Bucket teeth replacement,0.8,654.2,162.78
+VIB-1041,Vibrator VIB-1041,2023-07-13 02:00,Vibration amplitude calibration,0.8,562.8,236.17
+VIB-1042,Vibrator VIB-1042,2023-07-18 06:00,Thermal overload check,0.5,724.0,136.93
+SKI-1012,Skid Loader SKI-1012,2023-07-31 06:00,Engine tune-up,1.5,286.3,473.61
+SKI-1012,Skid Loader SKI-1012,2023-08-01 06:00,Hydraulic hose replacement,1.2,289.5,449.04
+AIR-1021,Air Compressor AIR-1021,2023-08-17 07:00,Intercooler cleaning,0.8,1083.2,284.63
+AIR-1022,Air Compressor AIR-1022,2023-08-21 06:00,Vibration analysis,1.0,1113.0,127.66
+AIR-1022,Air Compressor AIR-1022,2023-08-26 06:00,Oil change and separator element,0.7,1163.2,271.5
+AIR-1021,Air Compressor AIR-1021,2023-09-03 07:00,Pressure valve calibration,0.6,1255.3,325.94
+SKI-1011,Skid Loader SKI-1011,2023-09-17 02:00,Hydraulic fluid flush,1.0,1271.5,289.54
+GEN-1001,Generator GEN-1001,2023-09-27 03:00,Exhaust system inspection,0.7,754.2,694.62
+SKI-1012,Skid Loader SKI-1012,2023-09-28 06:00,Bucket linkage adjustment,0.6,473.9,471.14
+SKI-1012,Skid Loader SKI-1012,2023-09-28 06:00,Hydraulic hose replacement,1.2,473.9,179.72
+SCI-1032,Scissor Lift SCI-1032,2023-09-28 06:00,Emergency descent test,0.8,979.7,631.79
+GEN-1002,Generator GEN-1002,2023-09-29 04:00,Load bank testing,1.5,1366.0,316.37
+GEN-1001,Generator GEN-1001,2023-10-14 03:00,Battery terminal cleaning,0.2,840.8,222.65
+SCI-1032,Scissor Lift SCI-1032,2023-10-29 06:00,Platform alignment check,0.7,1183.6,686.47
+VIB-1042,Vibrator VIB-1042,2023-11-08 06:00,Power cord inspection,0.3,1786.5,199.54
+AIR-1022,Air Compressor AIR-1022,2023-11-18 06:00,Safety valve inspection,0.6,2005.5,167.33
+VIB-1042,Vibrator VIB-1042,2023-11-18 06:00,Power cord inspection,0.3,1880.5,278.12
+GEN-1002,Generator GEN-1002,2023-11-21 04:00,Fuel system inspection,0.8,1848.7,374.14
+SCI-1032,Scissor Lift SCI-1032,2023-11-27 06:00,Hydraulic fluid replacement,1.2,1374.2,693.14
+GEN-1002,Generator GEN-1002,2023-12-09 04:00,Fuel system inspection,0.8,2012.6,635.35
+VIB-1042,Vibrator VIB-1042,2023-12-14 06:00,Motor bearing replacement,1.0,2125.0,106.47
+VIB-1041,Vibrator VIB-1041,2023-12-17 02:00,Thermal overload check,0.5,1790.0,251.76
+SKI-1011,Skid Loader SKI-1011,2023-12-22 02:00,Engine tune-up,1.5,2156.0,499.29
+AIR-1022,Air Compressor AIR-1022,2024-01-02 06:00,Oil change and separator element,0.7,2456.7,312.87
+GEN-1001,Generator GEN-1001,2024-01-09 03:00,Fuel system inspection,0.8,1284.2,611.51
+AIR-1021,Air Compressor AIR-1021,2024-01-13 07:00,Motor bearing lubrication,0.5,2591.6,302.57
+GEN-1001,Generator GEN-1001,2024-01-17 03:00,Fuel system inspection,0.8,1324.9,250.87
+SKI-1011,Skid Loader SKI-1011,2024-01-18 02:00,Tire rotation and pressure check,0.5,2404.8,454.83
+SCI-1031,Scissor Lift SCI-1031,2024-01-30 04:00,Safety sensor testing,0.5,1510.8,685.84
+AIR-1022,Air Compressor AIR-1022,2024-02-06 06:00,Oil change and separator element,0.7,2807.7,341.43
+GEN-1001,Generator GEN-1001,2024-03-04 03:00,Oil change and filter replacement,0.5,1564.4,601.04
+SCI-1031,Scissor Lift SCI-1031,2024-03-06 04:00,Battery health check,0.6,1710.1,639.7
+VIB-1042,Vibrator VIB-1042,2024-03-19 06:00,Power cord inspection,0.3,3027.7,299.97
+AIR-1021,Air Compressor AIR-1021,2024-03-29 07:00,Intercooler cleaning,0.8,3360.9,195.56
+VIB-1042,Vibrator VIB-1042,2024-04-09 06:00,Thermal overload check,0.5,3225.1,210.36
+SKI-1012,Skid Loader SKI-1012,2024-04-18 06:00,Tire rotation and pressure check,0.5,1119.6,506.42
+SKI-1011,Skid Loader SKI-1011,2024-04-20 02:00,Lubrication service,0.4,3261.6,406.39
+SCI-1031,Scissor Lift SCI-1031,2024-04-23 04:00,Platform control calibration,0.7,1975.7,302.53
+GEN-1002,Generator GEN-1002,2024-04-24 04:00,Voltage regulator check,0.4,3260.3,421.46
+SKI-1011,Skid Loader SKI-1011,2024-04-29 02:00,Hydraulic fluid flush,1.0,3344.6,279.42
