@@ -1,14 +1,67 @@
-# Predictive-Maintenance-Solution
-upload mainteance2_fixed.py file
-using cmd launch the app prototype 
-cd "path file contain mainteance2_fixed.py"
+Predictive Maintenance Solution for Construction Equipment
+Overview
+This AI-powered solution enables predictive maintenance for construction equipment by analyzing historical data and real-time monitoring. The platform generates preventive maintenance schedules, forecasts part requirements, diagnoses failures, and provides equipment health dashboards to optimize operations and reduce downtime.
+
+Getting Started
+Launch the Application
+Ensure you have Python and Streamlit installed
+
+Navigate to the project directory:
+
+bash
+cd "path/to/project_directory"
+Run the Streamlit app:
+
+bash
 streamlit run maintenance2_fixed.py
-in data section upload :
-    construction_equipment_data.csv to Upload Equipment Data
-    maintenance_history.csv to Upload Maintenance History 
-in maiteance section you will get the preventif maintenance schedule using crear PM work orders you ggenerat the work orders 
-in work orders sectio you get the table of all work orders and its statusn ( created, in progress, finished,....)
-in parts section you gets current stock level and Parts Requirement Forecast.
-in knowladge base section you get Failure Mode Database and Smart Diagnosis section where you describe the problem and you get the solution based on AI solution
-in equipment -specific monitoring you get real-time data of each equipment and alerts related to and you can also launch the work order to solve the alert
-in Construction Equipment Health Dashboard you get Health Status by Equipment Type and main data of average health score , critical equipment, the pending work orders and low stock items
+Data Setup
+Upload these files in the app's Data section:
+
+Equipment Data: construction_equipment_data.csv
+
+Contains current equipment specifications and status
+
+Maintenance History: maintenance_history.csv
+
+Historical records of past maintenance activities
+
+Key Features
+🛠️ Maintenance Management
+Preventive Maintenance Schedule: AI-generated maintenance timeline
+
+Work Order Generation: Create PM work orders with one click
+
+Work Order Tracking: Monitor status (Created/In Progress/Finished)
+
+📦 Inventory Optimization
+Real-time Stock Levels: Current inventory status
+
+Parts Forecast: Predictive requirements for critical components
+
+🧠 Knowledge Base
+Failure Mode Database: Comprehensive failure taxonomy
+
+Smart Diagnosis: AI-powered troubleshooting
+
+Describe equipment problems → Receive actionable solutions
+
+🔍 Equipment Monitoring
+Real-time Equipment Dashboards:
+
+Live sensor data visualization
+
+🏗️ Dashboard
+ey Metrics:
+
+Average health score across fleet
+
+Critical equipment requiring immediate attention
+
+Pending work orders by priority
+
+Low-stock parts alerts
+
+Equipment Health by Type: Comparative analysis
+Critical alert notifications
+
+Direct work order creation from alerts
