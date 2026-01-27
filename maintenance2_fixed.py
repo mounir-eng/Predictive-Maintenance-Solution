@@ -49,7 +49,7 @@ MAINTENANCE_INTERVALS = {
 }
 
 # =========================
-# Génération de données virtuelles CORRIGÉE
+# Génération de données virtuelles
 # =========================
 def generate_virtual_data():
     """Génère des données virtuelles pour la démo"""
@@ -60,16 +60,30 @@ def generate_virtual_data():
     equipment_data = []
     for i in range(1, 21):
         eq_type = random.choice(equipment_types)
+        # Générer un statut réaliste basé sur l'âge et l'utilisation
+        age = random.randint(1, 10)
+        usage_hours = random.randint(100, 5000)
+        
+        # Calculer probabilité de panne basée sur l'âge et l'utilisation
+        failure_prob = min(0.3, (age / 20) + (usage_hours / 10000))
+        
+        if failure_prob > 0.25:
+            status = 'Critical'
+        elif failure_prob > 0.15:
+            status = 'Under Maintenance'
+        else:
+            status = 'Operational'
+            
         equipment_data.append({
             'equipment_id': f'EQ-{str(i).zfill(3)}',
             'equipment_type': eq_type,
             'location': random.choice(sites),
-            'age': random.randint(1, 10),  # années
-            'usage_hours': random.randint(100, 5000),
-            'status': random.choice(['Operational', 'Under Maintenance', 'Critical']),
+            'age': age,
+            'usage_hours': usage_hours,
+            'status': status,
             'last_maintenance': (datetime.now() - timedelta(days=random.randint(1, 180))).strftime('%Y-%m-%d'),
             'purchase_cost': random.randint(50000, 200000),
-            'downtime_hours': random.randint(0, 48),
+            'downtime_hours': random.randint(0, 48) if status != 'Operational' else 0,
             'energy_consumption': random.randint(50, 200)
         })
     
@@ -276,7 +290,7 @@ def safe_get_equipment_data(equipment_id):
     return None
 
 # =========================
-# KPI Dashboard Functions - CORRIGÉ
+# KPI Dashboard Functions
 # =========================
 def calculate_maintenance_kpis():
     """Calcule les KPI de maintenance"""
@@ -287,12 +301,20 @@ def calculate_maintenance_kpis():
     # KPI de disponibilité
     total_equipment = len(equipment_data)
     
-    # Vérifier si la colonne 'status' existe
+    # Calcul de disponibilité par type d'équipement
+    availability_by_type = {}
+    if 'equipment_type' in equipment_data.columns and 'status' in equipment_data.columns:
+        for eq_type in equipment_data['equipment_type'].unique():
+            type_data = equipment_data[equipment_data['equipment_type'] == eq_type]
+            operational = len(type_data[type_data['status'] == 'Operational'])
+            total_type = len(type_data)
+            availability_by_type[eq_type] = (operational / total_type * 100) if total_type > 0 else 0
+    
+    # Disponibilité globale
     if 'status' in equipment_data.columns:
         operational = len(equipment_data[equipment_data['status'] == 'Operational'])
     else:
-        # Valeur par défaut si la colonne n'existe pas
-        operational = total_equipment * 0.8  # 80% opérationnel par défaut
+        operational = total_equipment * 0.8
     
     availability_rate = (operational / total_equipment * 100) if total_equipment > 0 else 0
     
@@ -301,23 +323,16 @@ def calculate_maintenance_kpis():
         maintenance_cost = maintenance_history['cost'].sum()
         avg_repair_cost = maintenance_history['cost'].mean()
     else:
-        maintenance_cost = random.randint(50000, 150000)  # Valeur virtuelle
-        avg_repair_cost = random.randint(800, 2000)  # Valeur virtuelle
+        maintenance_cost = random.randint(50000, 150000)
+        avg_repair_cost = random.randint(800, 2000)
     
     # Temps d'arrêt
     if 'downtime_hours' in equipment_data.columns:
         total_downtime = equipment_data['downtime_hours'].sum()
         avg_downtime = equipment_data['downtime_hours'].mean()
     else:
-        total_downtime = random.randint(100, 500)  # Valeur virtuelle
-        avg_downtime = random.randint(5, 20)  # Valeur virtuelle
-    
-    # MTBF (Mean Time Between Failures)
-    if not maintenance_history.empty and len(maintenance_history) > 1:
-        # Calcul simplifié pour la démo
-        mtbf = 30  # Jours moyen entre pannes
-    else:
-        mtbf = 45  # Valeur par défaut
+        total_downtime = random.randint(100, 500)
+        avg_downtime = random.randint(5, 20)
     
     # Taux de complétion des travaux
     if not work_orders.empty and 'status' in work_orders.columns:
@@ -325,24 +340,26 @@ def calculate_maintenance_kpis():
         total_wo = len(work_orders)
         completion_rate = (completed_wo / total_wo * 100) if total_wo > 0 else 0
     else:
-        completion_rate = 85  # Valeur par défaut
+        completion_rate = 85
     
-    # ROI et économies (valeurs virtuelles pour la démo)
+    # Valeurs pour la démo
     cost_avoided = random.randint(10000, 30000)
     downtime_reduction = random.randint(20, 50)
     productivity_gain = random.randint(15, 30)
     
     return {
         'availability_rate': round(availability_rate, 1),
+        'availability_by_type': availability_by_type,
         'maintenance_cost': round(maintenance_cost),
         'avg_repair_cost': round(avg_repair_cost),
         'total_downtime': round(total_downtime),
         'avg_downtime': round(avg_downtime, 1),
-        'mtbf_days': round(mtbf),
         'completion_rate': round(completion_rate, 1),
         'cost_avoided': cost_avoided,
         'downtime_reduction': downtime_reduction,
-        'productivity_gain': productivity_gain
+        'productivity_gain': productivity_gain,
+        'total_equipment': total_equipment,
+        'operational_equipment': operational
     }
 
 def predict_failures(equipment_data):
@@ -393,7 +410,7 @@ def predict_failures(equipment_data):
     return pd.DataFrame(predictions)
 
 # =========================
-# UI Components améliorés
+# UI Components - Dashboard simplifié
 # =========================
 def main_dashboard():
     st.header("📊 Tableau de Bord Maintenance")
@@ -408,24 +425,24 @@ def main_dashboard():
     
     with col1:
         st.metric(
-            label="Disponibilité",
+            label="Disponibilité Globale",
             value=f"{kpis['availability_rate']}%",
-            delta=f"{kpis['availability_rate'] - 95:.1f}%" if kpis['availability_rate'] > 95 else None,
+            delta=f"{kpis['availability_rate'] - 95:.1f}%" if kpis['availability_rate'] else None,
             delta_color="inverse" if kpis['availability_rate'] < 95 else "normal"
         )
     
     with col2:
         st.metric(
-            label="Coût Maintenance",
-            value=f"${kpis['maintenance_cost']:,}",
-            help="Coût total des interventions"
+            label="Équipements Opérationnels",
+            value=f"{kpis['operational_equipment']}/{kpis['total_equipment']}",
+            delta=f"{kpis['operational_equipment'] - kpis['total_equipment'] * 0.95:.0f}"
         )
     
     with col3:
         st.metric(
-            label="Temps d'Arrêt",
-            value=f"{kpis['total_downtime']}h",
-            delta=f"{kpis['avg_downtime']}h/moy"
+            label="Coût Maintenance",
+            value=f"${kpis['maintenance_cost']:,}",
+            help="Coût total des interventions"
         )
     
     with col4:
@@ -435,82 +452,105 @@ def main_dashboard():
             delta=f"{kpis['completion_rate'] - 90:.1f}%" if kpis['completion_rate'] > 90 else None
         )
     
-    # Section 2: Graphiques
-    col1, col2 = st.columns(2)
+    # Section 2: Disponibilité par type d'engin
+    st.subheader("📈 Disponibilité par Type d'Engin")
     
-    with col1:
-        st.subheader("Santé du Parc par Type")
-        predictions = predict_failures(st.session_state.equipment_data)
+    if kpis['availability_by_type']:
+        # Créer un graphique barres pour la disponibilité par type
+        availability_data = pd.DataFrame({
+            'Type d\'Engin': list(kpis['availability_by_type'].keys()),
+            'Disponibilité (%)': list(kpis['availability_by_type'].values())
+        }).sort_values('Disponibilité (%)', ascending=True)
         
-        if not predictions.empty and 'equipment_type' in st.session_state.equipment_data.columns:
-            equipment_with_pred = pd.merge(
-                st.session_state.equipment_data,
-                predictions,
-                on='equipment_id',
-                how='left'
-            )
+        # Créer le graphique
+        fig = px.bar(
+            availability_data,
+            x='Disponibilité (%)',
+            y='Type d\'Engin',
+            orientation='h',
+            color='Disponibilité (%)',
+            color_continuous_scale='RdYlGn',
+            range_color=[50, 100],
+            title='Taux de Disponibilité par Type d\'Équipement',
+            text='Disponibilité (%)'
+        )
+        
+        fig.update_traces(
+            texttemplate='%{text:.1f}%',
+            textposition='outside',
+            marker_line_width=0
+        )
+        
+        fig.update_layout(
+            height=400,
+            xaxis_title="Disponibilité (%)",
+            yaxis_title="",
+            xaxis_range=[0, 100],
+            showlegend=False
+        )
+        
+        # Ajouter une ligne à 95% pour l'objectif
+        fig.add_vline(x=95, line_dash="dash", line_color="red", 
+                     annotation_text="Objectif 95%", annotation_position="top")
+        
+        st.plotly_chart(fig, use_container_width=True)
+        
+        # Tableau détaillé sous le graphique
+        st.subheader("Détail par Type d'Équipement")
+        
+        detail_data = []
+        for eq_type in st.session_state.equipment_data['equipment_type'].unique():
+            type_data = st.session_state.equipment_data[
+                st.session_state.equipment_data['equipment_type'] == eq_type
+            ]
+            total = len(type_data)
+            operational = len(type_data[type_data['status'] == 'Operational'])
+            maintenance = len(type_data[type_data['status'] == 'Under Maintenance'])
+            critical = len(type_data[type_data['status'] == 'Critical'])
             
-            fig = px.box(
-                equipment_with_pred,
-                x='equipment_type',
-                y='health_score',
-                color='equipment_type',
-                points='all',
-                hover_name='equipment_id',
-                hover_data=['location', 'age', 'usage_hours'],
-                title='Score de Santé par Type d\'Équipement'
-            )
-            fig.update_layout(height=400, showlegend=False)
-            st.plotly_chart(fig, use_container_width=True)
-        else:
-            st.info("Données insuffisantes pour générer le graphique")
+            detail_data.append({
+                'Type': eq_type,
+                'Total': total,
+                'Opérationnel': operational,
+                'En Maintenance': maintenance,
+                'Critique': critical,
+                'Disponibilité': f"{(operational/total*100):.1f}%" if total > 0 else "0%"
+            })
+        
+        detail_df = pd.DataFrame(detail_data)
+        st.dataframe(detail_df, use_container_width=True)
     
-    with col2:
-        st.subheader("Distribution des Interventions")
-        if not st.session_state.maintenance_history.empty and 'date' in st.session_state.maintenance_history.columns:
-            try:
-                maintenance_by_month = st.session_state.maintenance_history.copy()
-                maintenance_by_month['date'] = pd.to_datetime(maintenance_by_month['date'])
-                maintenance_by_month['month'] = maintenance_by_month['date'].dt.to_period('M').astype(str)
-                monthly_counts = maintenance_by_month.groupby('month').size().reset_index(name='count')
-                
-                fig = px.bar(
-                    monthly_counts,
-                    x='month',
-                    y='count',
-                    title='Nombre d\'Interventions par Mois',
-                    color='count',
-                    color_continuous_scale='Blues'
-                )
-                fig.update_layout(height=400)
-                st.plotly_chart(fig, use_container_width=True)
-            except:
-                st.info("Format de date invalide dans l'historique")
-        else:
-            st.info("Aucun historique de maintenance disponible")
+    # Section 3: Alertes et Priorités
+    st.subheader("🚨 Alertes Critiques")
     
-    # Section 3: Alertes
-    st.subheader("Alertes et Priorités")
+    predictions = predict_failures(st.session_state.equipment_data)
     
     if not predictions.empty:
         critical_equipment = predictions[predictions['failure_probability'] > 0.7]
         
         if not critical_equipment.empty:
-            st.warning(f"⚠️ {len(critical_equipment)} Équipements Requièrent Attention")
+            # Afficher sous forme de cartes
+            cols = st.columns(3)
+            for idx, (_, eq) in enumerate(critical_equipment.head(3).iterrows()):
+                with cols[idx % 3]:
+                    st.markdown(f"""
+                    <div style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); 
+                                padding: 15px; border-radius: 10px; color: white; margin-bottom: 10px;">
+                        <h4 style="margin: 0; color: white;">{eq['equipment_id']}</h4>
+                        <p style="margin: 5px 0; font-size: 0.9em;">Probabilité: <strong>{eq['failure_probability']*100:.1f}%</strong></p>
+                        <p style="margin: 5px 0; font-size: 0.8em;">{eq['predicted_failure'][:50]}...</p>
+                    </div>
+                    """, unsafe_allow_html=True)
             
-            for _, eq in critical_equipment.head(3).iterrows():
-                with st.expander(f"**{eq['equipment_id']}** - Probabilité panne: {eq['failure_probability']*100:.1f}%"):
-                    st.write(f"**Prédiction:** {eq['predicted_failure']}")
-                    st.write(f"**Score santé:** {eq['health_score']}/100")
-                    st.write(f"**MTBF estimé:** {eq['rul_months']} mois")
-                    
-                    if st.button(f"Créer ordre pour {eq['equipment_id']}", key=f"btn_{eq['equipment_id']}"):
-                        st.success(f"Ordre créé pour {eq['equipment_id']}")
+            # Bouton pour voir tous les équipements critiques
+            if len(critical_equipment) > 3:
+                if st.button("Voir tous les équipements critiques"):
+                    st.dataframe(critical_equipment, use_container_width=True)
         else:
             st.success("✅ Aucun équipement critique détecté")
     
-    # Section 4: Performance
-    st.subheader("Performance et Économies")
+    # Section 4: Performance et Économies
+    st.subheader("📈 Performance et Économies")
     
     col1, col2, col3 = st.columns(3)
     
@@ -518,14 +558,14 @@ def main_dashboard():
         st.metric(
             label="Coûts Évités",
             value=f"${kpis['cost_avoided']:,}",
-            delta="12%"
+            delta="12% vs mois dernier"
         )
     
     with col2:
         st.metric(
             label="Réduction Temps Arrêt",
             value=f"{kpis['downtime_reduction']}%",
-            delta="+5%"
+            delta="+5% d'amélioration"
         )
     
     with col3:
@@ -538,7 +578,6 @@ def main_dashboard():
 def equipment_management():
     st.header("🔧 Surveillance des Équipements")
     
-    # Vérifier si les données existent
     if st.session_state.equipment_data.empty:
         st.warning("Aucune donnée d'équipement disponible")
         return
@@ -566,10 +605,31 @@ def equipment_management():
             eq_data = safe_get_equipment_data(selected_eq)
             if eq_data is not None:
                 # Afficher les informations de l'équipement
-                st.info(f"**Équipement:** {selected_eq} | **Type:** {eq_data['equipment_type']}")
-                st.write(f"**Site:** {eq_data.get('location', 'N/A')}")
-                st.write(f"**Âge:** {eq_data.get('age', 'N/A')} ans | **Heures d'utilisation:** {eq_data.get('usage_hours', 'N/A')}h")
-                st.write(f"**Dernière maintenance:** {eq_data.get('last_maintenance', 'N/A')}")
+                col_info1, col_info2 = st.columns(2)
+                
+                with col_info1:
+                    st.info(f"**Équipement:** {selected_eq}")
+                    st.write(f"**Type:** {eq_data['equipment_type']}")
+                    st.write(f"**Site:** {eq_data.get('location', 'N/A')}")
+                
+                with col_info2:
+                    # Badge de statut
+                    status = eq_data.get('status', 'Inconnu')
+                    status_color = {
+                        'Operational': 'green',
+                        'Under Maintenance': 'orange',
+                        'Critical': 'red'
+                    }.get(status, 'gray')
+                    
+                    st.markdown(f"""
+                    <div style="background-color: {status_color}; color: white; padding: 10px; 
+                                border-radius: 5px; text-align: center; margin-top: 10px;">
+                        <strong>Statut:</strong> {status}
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    st.write(f"**Âge:** {eq_data.get('age', 'N/A')} ans")
+                    st.write(f"**Heures utilisation:** {eq_data.get('usage_hours', 'N/A')}h")
     
     # Monitoring des paramètres
     if selected_eq and eq_data is not None:
@@ -610,10 +670,10 @@ def equipment_management():
                 st.success("Tous les paramètres sont dans les plages normales")
 
 # =========================
-# Fonctions originales (à adapter)
+# Fonctions des autres pages
 # =========================
 def knowledge_base():
-    st.header("📚 Base de Connaissance")
+    st.header("📚 Base de Connaissance des Pannes")
     
     if 'failure_knowledge' in st.session_state and not st.session_state.failure_knowledge.empty:
         st.dataframe(st.session_state.failure_knowledge, use_container_width=True)
@@ -621,10 +681,28 @@ def knowledge_base():
         st.info("Base de connaissance non disponible")
 
 def parts_management():
-    st.header("📦 Gestion des Pièces")
+    st.header("📦 Gestion des Pièces Détachées")
     
     if 'inventory' in st.session_state and not st.session_state.inventory.empty:
-        st.dataframe(st.session_state.inventory, use_container_width=True)
+        # Affichage avec onglets
+        tab1, tab2 = st.tabs(["📊 Vue Stock", "📋 Détail Inventaire"])
+        
+        with tab1:
+            # Graphique des niveaux de stock
+            fig = px.bar(
+                st.session_state.inventory,
+                x='part_name',
+                y='current_stock',
+                color='current_stock',
+                title='Niveaux de Stock Actuels',
+                labels={'current_stock': 'Stock Actuel', 'part_name': 'Pièce'},
+                color_continuous_scale='RdYlGn'
+            )
+            fig.update_layout(height=400)
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with tab2:
+            st.dataframe(st.session_state.inventory, use_container_width=True)
     else:
         st.info("Inventaire non disponible")
 
@@ -637,98 +715,156 @@ def work_order_system():
         st.info("Aucun ordre de travail disponible")
 
 def maintenance_schedule_ui():
-    st.header("🗓 Planification Maintenance")
-    st.info("Module de planification - En développement")
+    st.header("🗓 Planification de Maintenance")
+    st.info("Module de planification - Données de démonstration")
+    
+    # Générer un planning fictif
+    schedule_data = []
+    for i in range(1, 11):
+        schedule_data.append({
+            'Équipement': f'EQ-{str(i).zfill(3)}',
+            'Type': random.choice(['Generator', 'Skid Loader', 'Air Compressor']),
+            'Intervention': random.choice(['Vidange', 'Inspection', 'Changement filtres']),
+            'Date planifiée': (datetime.now() + timedelta(days=random.randint(1, 30))).strftime('%Y-%m-%d'),
+            'Priorité': random.choice(['Haute', 'Moyenne', 'Basse']),
+            'Technicien': random.choice(['John Smith', 'Emma Wilson', 'Mike Johnson'])
+        })
+    
+    schedule_df = pd.DataFrame(schedule_data)
+    st.dataframe(schedule_df, use_container_width=True)
 
 def data_integration():
     st.header("📥 Intégration de Données")
     
-    # Upload equipment data
     st.subheader("Importer Données Équipement")
-    uploaded_file = st.file_uploader("Choisir un fichier CSV", type="csv")
+    uploaded_file = st.file_uploader("Choisir un fichier CSV", type="csv", key="equip_upload")
     
     if uploaded_file is not None:
         try:
             df = pd.read_csv(uploaded_file)
             st.session_state.equipment_data = df
-            st.success(f"Données importées: {len(df)} enregistrements")
+            st.success(f"✅ Données importées avec succès: {len(df)} enregistrements")
             st.dataframe(df.head())
         except Exception as e:
-            st.error(f"Erreur lors de l'import: {str(e)}")
+            st.error(f"❌ Erreur lors de l'import: {str(e)}")
+    
+    st.subheader("Importer Historique Maintenance")
+    history_file = st.file_uploader("Choisir un fichier CSV d'historique", type="csv", key="hist_upload")
+    
+    if history_file is not None:
+        try:
+            df = pd.read_csv(history_file)
+            st.session_state.maintenance_history = df
+            st.success(f"✅ Historique importé: {len(df)} interventions")
+            st.dataframe(df.head())
+        except Exception as e:
+            st.error(f"❌ Erreur lors de l'import: {str(e)}")
 
 # =========================
-# Navigation principale
+# Navigation avec liste complète
 # =========================
 def main():
-    # Sidebar avec style clair
+    # Sidebar avec navigation complète
     with st.sidebar:
-        st.title("⚙️ Maintenance Prédictive")
+        st.markdown("""
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2 style="color: #2c3e50; margin: 0;">⚙️ MPMS</h2>
+            <p style="color: #7f8c8d; margin: 5px 0; font-size: 0.9em;">
+            Maintenance Predictive Management System
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
         st.markdown("---")
         
-        # Menu de navigation
-        st.subheader("Navigation")
-        page_options = [
-            "Tableau de Bord",
-            "Surveillance Équipements", 
-            "Base de Connaissance",
-            "Gestion Pièces",
-            "Ordres de Travail",
-            "Planification",
-            "Import Données"
+        # Navigation complète (liste au lieu de dropdown)
+        st.subheader("📋 Navigation")
+        
+        # Définir les pages avec icônes
+        pages = [
+            ("📊 Tableau de Bord", main_dashboard),
+            ("🔧 Surveillance Équipements", equipment_management),
+            ("📚 Base de Connaissance", knowledge_base),
+            ("📦 Gestion Pièces", parts_management),
+            ("📋 Ordres de Travail", work_order_system),
+            ("🗓 Planification", maintenance_schedule_ui),
+            ("📥 Import Données", data_integration)
         ]
         
-        page = st.selectbox("Sélectionner une page:", page_options)
+        # Créer des boutons radio pour la navigation
+        page_names = [page[0] for page in pages]
+        selected_page = st.radio(
+            "Sélectionnez une page:",
+            page_names,
+            label_visibility="collapsed"
+        )
         
         st.markdown("---")
         
         # Statistiques rapides
-        st.subheader("Vue Rapide")
+        st.subheader("📈 Vue Rapide")
+        
         if 'equipment_data' in st.session_state:
             total_eq = len(st.session_state.equipment_data)
-            st.write(f"**Équipements:** {total_eq}")
-        
-        if 'maintenance_history' in st.session_state:
-            total_maint = len(st.session_state.maintenance_history)
-            st.write(f"**Interventions:** {total_maint}")
+            
+            # Calculer les statistiques
+            if 'status' in st.session_state.equipment_data.columns:
+                operational = len(st.session_state.equipment_data[
+                    st.session_state.equipment_data['status'] == 'Operational'
+                ])
+                critical = len(st.session_state.equipment_data[
+                    st.session_state.equipment_data['status'] == 'Critical'
+                ])
+                
+                st.write(f"**Total équipements:** {total_eq}")
+                st.write(f"**Opérationnels:** {operational}")
+                st.write(f"**Critiques:** {critical}")
+                
+                # Jauge de disponibilité
+                availability = (operational / total_eq * 100) if total_eq > 0 else 0
+                st.progress(int(availability) / 100, text=f"Disponibilité: {availability:.1f}%")
         
         st.markdown("---")
         
-        # Bouton rechargement données
-        if st.button("🔄 Recharger Données Démo", use_container_width=True):
-            init_session_state()
-            st.rerun()
+        # Actions rapides
+        st.subheader("⚡ Actions Rapides")
         
-        st.caption("Version Démo • Données simulées")
-    
-    # Contenu principal
-    if page == "Tableau de Bord":
-        main_dashboard()
-    elif page == "Surveillance Équipements":
-        equipment_management()
-    elif page == "Base de Connaissance":
-        knowledge_base()
-    elif page == "Gestion Pièces":
-        parts_management()
-    elif page == "Ordres de Travail":
-        work_order_system()
-    elif page == "Planification":
-        maintenance_schedule_ui()
-    elif page == "Import Données":
-        data_integration()
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("🔄 Recharger", use_container_width=True):
+                init_session_state()
+                st.rerun()
+        
+        with col2:
+            if st.button("📊 Rapport", use_container_width=True):
+                st.info("Génération du rapport...")
+        
+        st.markdown("---")
+        
+        # Information système
+        st.caption("🟢 Système opérationnel")
+        st.caption(f"📅 {datetime.now().strftime('%d/%m/%Y %H:%M')}")
+        st.caption("Version 2.0 • Mode Démo")
+
+    # Afficher la page sélectionnée
+    for page_name, page_func in pages:
+        if selected_page == page_name:
+            page_func()
+            break
 
 # =========================
-# Style CSS amélioré avec palette claire
+# Style CSS amélioré
 # =========================
 st.markdown("""
 <style>
-    /* Style général - Palette claire et professionnelle */
+    /* Style général */
     .main {
         background-color: #f8f9fa;
     }
     
     /* En-tête */
     .stAppHeader {
-        background: linear-gradient(90deg, #4a6fa5 0%, #6a9bd8 100%);
+        background: linear-gradient(90deg, #3498db 0%, #2c3e50 100%);
     }
     
     /* Titres */
@@ -740,21 +876,21 @@ st.markdown("""
     /* Cartes et métriques */
     .stMetric {
         background: white;
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 20px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
         border: 1px solid #e9ecef;
-        transition: transform 0.2s;
+        transition: all 0.3s ease;
     }
     
     .stMetric:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
     
     /* Boutons */
     .stButton > button {
-        background: linear-gradient(90deg, #4a6fa5 0%, #6a9bd8 100%);
+        background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
         color: white;
         border: none;
         border-radius: 8px;
@@ -764,93 +900,98 @@ st.markdown("""
     }
     
     .stButton > button:hover {
-        background: linear-gradient(90deg, #3a5f95 0%, #5a8bc8 100%);
-        box-shadow: 0 4px 12px rgba(74, 111, 165, 0.3);
+        background: linear-gradient(90deg, #2980b9 0%, #1c5a7a 100%);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
     }
     
     /* Sidebar */
     [data-testid="stSidebar"] {
         background: white;
         border-right: 1px solid #e9ecef;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
     }
     
-    [data-testid="stSidebar"] * {
-        color: #2c3e50 !important;
-    }
-    
-    /* Onglets */
-    .stTabs [data-baseweb="tab-list"] {
+    /* Radio buttons dans sidebar */
+    div[role="radiogroup"] {
         gap: 5px;
+    }
+    
+    div[role="radiogroup"] label {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 10px 15px;
+        margin: 2px 0;
+        transition: all 0.2s;
+    }
+    
+    div[role="radiogroup"] label:hover {
         background: #e9ecef;
-        padding: 5px;
-        border-radius: 8px;
+        border-color: #3498db;
     }
     
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 6px;
-        padding: 10px 20px;
-        font-weight: 500;
+    div[role="radiogroup"] label[data-checked="true"] {
+        background: #3498db !important;
+        color: white !important;
+        border-color: #3498db;
     }
     
-    .stTabs [aria-selected="true"] {
-        background: white;
-        color: #4a6fa5;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Alertes et messages */
+    /* Alertes */
     .stAlert {
-        border-radius: 8px;
-        border-left: 4px solid;
+        border-radius: 10px;
+        border-left: 5px solid;
+        padding: 15px;
     }
     
     /* DataFrames */
     .dataframe {
-        border-radius: 8px;
+        border-radius: 10px;
         overflow: hidden;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     }
     
-    /* Cartes équipements */
-    .equipment-card {
-        background: white;
-        border-radius: 8px;
-        padding: 15px;
-        margin: 10px 0;
-        border-left: 4px solid #4a6fa5;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    /* Progress bar */
+    .stProgress > div > div > div {
+        background: linear-gradient(90deg, #2ecc71, #3498db);
     }
     
-    /* Badges de statut */
-    .status-badge {
+    /* Séparateurs */
+    hr {
+        margin: 1.5rem 0;
+        border: none;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #dee2e6, transparent);
+    }
+    
+    /* Badges */
+    .badge {
         display: inline-block;
-        padding: 4px 12px;
-        border-radius: 20px;
+        padding: 4px 10px;
+        border-radius: 15px;
         font-size: 12px;
         font-weight: 600;
         margin: 2px;
     }
     
-    .status-operational { background: #d4edda; color: #155724; }
-    .status-maintenance { background: #fff3cd; color: #856404; }
-    .status-critical { background: #f8d7da; color: #721c24; }
+    .badge-success { background: #d4edda; color: #155724; }
+    .badge-warning { background: #fff3cd; color: #856404; }
+    .badge-danger { background: #f8d7da; color: #721c24; }
+    .badge-info { background: #d1ecf1; color: #0c5460; }
     
-    /* Animation pour les mises à jour */
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
+    /* Cartes équipements */
+    .equipment-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 10px 0;
+        border-left: 4px solid #3498db;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.3s;
     }
     
-    .element-container {
-        animation: fadeIn 0.3s ease-out;
-    }
-    
-    /* Séparateurs */
-    hr {
-        margin: 2rem 0;
-        border: none;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, #dee2e6, transparent);
+    .equipment-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -859,13 +1000,27 @@ st.markdown("""
 # En-tête principal
 # =========================
 st.markdown("""
-<div style="text-align: center; padding: 20px; background: white; 
-            border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-            margin-bottom: 30px; border-left: 5px solid #4a6fa5;">
-    <h1 style="margin: 0; color: #2c3e50;">🏗️ Maintenance Prédictive</h1>
-    <p style="margin: 10px 0 0 0; color: #6c757d; font-size: 1.1em;">
-    Solution intelligente pour la gestion des équipements de construction
+<div style="text-align: center; padding: 25px; background: white; 
+            border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px; border-left: 6px solid #3498db;">
+    <h1 style="margin: 0; color: #2c3e50; font-size: 2.2em;">🏗️ Maintenance Prédictive</h1>
+    <p style="margin: 10px 0 0 0; color: #7f8c8d; font-size: 1.1em;">
+    Solution intelligente de gestion et prédiction des pannes pour équipements industriels
     </p>
+    <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+        <span style="background: #f8f9fa; padding: 6px 15px; border-radius: 20px; 
+                     border: 1px solid #e9ecef; font-size: 0.9em;">
+            📈 Tableaux de bord temps réel
+        </span>
+        <span style="background: #f8f9fa; padding: 6px 15px; border-radius: 20px; 
+                     border: 1px solid #e9ecef; font-size: 0.9em;">
+            🔮 Prédictions IA
+        </span>
+        <span style="background: #f8f9fa; padding: 6px 15px; border-radius: 20px; 
+                     border: 1px solid #e9ecef; font-size: 0.9em;">
+            ⚡ Optimisation coûts
+        </span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
